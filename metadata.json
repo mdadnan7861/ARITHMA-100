@@ -1,0 +1,6 @@
+{
+  "name": "Arithma 100",
+  "description": "A 100-level mathematical operation puzzle & quiz arena with difficulty scoreboards, daily challenges, live multiplayer duels, cloud save, and AdMob monetization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

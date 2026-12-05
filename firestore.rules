@@ -1,0 +1,181 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShortId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 40 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserCloudSave(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'avatarId', 'frameId', 'titleTag',
+        'coins', 'hintsRemaining', 'adsRemoved', 'adRewardsClaimed',
+        'totalScore', 'easyCleared', 'moderateCleared', 'difficultCleared',
+        'bestQuizScore', 'quizPlayed', 'duelWins', 'duelRating',
+        'dailyStreak', 'lastDailyDate', 'completedLevels', 'unlockedCosmetics',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'displayName', 'avatarId', 'frameId', 'titleTag',
+        'coins', 'hintsRemaining', 'adsRemoved', 'adRewardsClaimed',
+        'totalScore', 'easyCleared', 'moderateCleared', 'difficultCleared',
+        'bestQuizScore', 'quizPlayed', 'duelWins', 'duelRating',
+        'dailyStreak', 'lastDailyDate', 'completedLevels', 'unlockedCosmetics',
+        'createdAt', 'updatedAt'
+      ])
+      && data.uid == userId
+      && data.uid == request.auth.uid
+      && isValidId(data.uid)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+      && isValidShortId(data.avatarId)
+      && isValidShortId(data.frameId)
+      && data.titleTag is string && data.titleTag.size() >= 1 && data.titleTag.size() <= 40
+      && data.coins is int && data.coins >= 0 && data.coins <= 1000000
+      && data.hintsRemaining is int && data.hintsRemaining >= 0 && data.hintsRemaining <= 9999
+      && data.adsRemoved is bool
+      && data.adRewardsClaimed is int && data.adRewardsClaimed >= 0 && data.adRewardsClaimed <= 100000
+      && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 10000000
+      && data.easyCleared is int && data.easyCleared >= 0 && data.easyCleared <= 40
+      && data.moderateCleared is int && data.moderateCleared >= 0 && data.moderateCleared <= 35
+      && data.difficultCleared is int && data.difficultCleared >= 0 && data.difficultCleared <= 35
+      && data.bestQuizScore is int && data.bestQuizScore >= 0 && data.bestQuizScore <= 1000000
+      && data.quizPlayed is int && data.quizPlayed >= 0 && data.quizPlayed <= 1000000
+      && data.duelWins is int && data.duelWins >= 0 && data.duelWins <= 1000000
+      && data.duelRating is int && data.duelRating >= 0 && data.duelRating <= 10000
+      && data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 10000
+      && data.lastDailyDate is string && data.lastDailyDate.size() <= 20
+      && data.completedLevels is map && data.completedLevels.size() <= 120
+      && data.unlockedCosmetics is list && data.unlockedCosmetics.size() >= 1 && data.unlockedCosmetics.size() <= 24
+      && data.unlockedCosmetics[0] is string && data.unlockedCosmetics[0].size() <= 40
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'avatarId', 'frameId', 'titleTag',
+        'totalScore', 'levelsCleared', 'bestQuizScore', 'duelWins',
+        'duelRating', 'dailyStreak', 'isPublic', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'displayName', 'avatarId', 'frameId', 'titleTag',
+        'totalScore', 'levelsCleared', 'bestQuizScore', 'duelWins',
+        'duelRating', 'dailyStreak', 'isPublic', 'updatedAt'
+      ])
+      && data.uid == userId
+      && data.uid == request.auth.uid
+      && isValidId(data.uid)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+      && isValidShortId(data.avatarId)
+      && isValidShortId(data.frameId)
+      && data.titleTag is string && data.titleTag.size() >= 1 && data.titleTag.size() <= 40
+      && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 10000000
+      && data.levelsCleared is int && data.levelsCleared >= 0 && data.levelsCleared <= 100
+      && data.bestQuizScore is int && data.bestQuizScore >= 0 && data.bestQuizScore <= 1000000
+      && data.duelWins is int && data.duelWins >= 0 && data.duelWins <= 1000000
+      && data.duelRating is int && data.duelRating >= 0 && data.duelRating <= 10000
+      && data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 10000
+      && data.isPublic == true
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyCompletion(data, completionId) {
+      return data.keys().hasAll([
+        'uid', 'dateKey', 'displayName', 'avatarId',
+        'score', 'timeMs', 'moves', 'isPublic', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'dateKey', 'displayName', 'avatarId',
+        'score', 'timeMs', 'moves', 'isPublic', 'createdAt'
+      ])
+      && data.uid == request.auth.uid
+      && isValidId(data.uid)
+      && data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 16 && data.dateKey.matches('^[0-9\\-]+$')
+      && completionId == (data.dateKey + '_' + request.auth.uid)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+      && isValidShortId(data.avatarId)
+      && data.score is int && data.score >= 0 && data.score <= 100000
+      && data.timeMs is int && data.timeMs >= 500 && data.timeMs <= 3600000
+      && data.moves is int && data.moves >= 1 && data.moves <= 500
+      && data.isPublic == true
+      && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserCloudSave(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserCloudSave(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarId', 'frameId', 'titleTag',
+          'coins', 'hintsRemaining', 'adsRemoved', 'adRewardsClaimed',
+          'totalScore', 'easyCleared', 'moderateCleared', 'difficultCleared',
+          'bestQuizScore', 'quizPlayed', 'duelWins', 'duelRating',
+          'dailyStreak', 'lastDailyDate', 'completedLevels', 'unlockedCosmetics',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && resource.data.isPublic == true;
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarId', 'frameId', 'titleTag',
+          'totalScore', 'levelsCleared', 'bestQuizScore', 'duelWins',
+          'duelRating', 'dailyStreak', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /dailyCompletions/{completionId} {
+      allow get: if isValidId(completionId) && isSignedIn() && resource.data.isPublic == true;
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+      allow create: if isValidId(completionId)
+        && isSignedIn()
+        && isValidDailyCompletion(incoming(), completionId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

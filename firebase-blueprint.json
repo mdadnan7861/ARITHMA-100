@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "UserCloudSave": {
+      "title": "UserCloudSave",
+      "description": "Private cross-device cloud save for a player's 100-level campaign progress, quiz records, daily streak, cosmetics, and monetization state.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "frameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "titleTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "coins": {
+          "type": "integer"
+        },
+        "hintsRemaining": {
+          "type": "integer"
+        },
+        "adsRemoved": {
+          "type": "boolean"
+        },
+        "adRewardsClaimed": {
+          "type": "integer"
+        },
+        "totalScore": {
+          "type": "integer"
+        },
+        "easyCleared": {
+          "type": "integer"
+        },
+        "moderateCleared": {
+          "type": "integer"
+        },
+        "difficultCleared": {
+          "type": "integer"
+        },
+        "bestQuizScore": {
+          "type": "integer"
+        },
+        "quizPlayed": {
+          "type": "integer"
+        },
+        "duelWins": {
+          "type": "integer"
+        },
+        "duelRating": {
+          "type": "integer"
+        },
+        "dailyStreak": {
+          "type": "integer"
+        },
+        "lastDailyDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "completedLevels": {
+          "type": "object"
+        },
+        "unlockedCosmetics": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarId",
+        "frameId",
+        "titleTag",
+        "coins",
+        "hintsRemaining",
+        "adsRemoved",
+        "adRewardsClaimed",
+        "totalScore",
+        "easyCleared",
+        "moderateCleared",
+        "difficultCleared",
+        "bestQuizScore",
+        "quizPlayed",
+        "duelWins",
+        "duelRating",
+        "dailyStreak",
+        "lastDailyDate",
+        "completedLevels",
+        "unlockedCosmetics",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public, PII-free player ranking entry for global scoreboards and competitive ratings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "frameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "titleTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "totalScore": {
+          "type": "integer"
+        },
+        "levelsCleared": {
+          "type": "integer"
+        },
+        "bestQuizScore": {
+          "type": "integer"
+        },
+        "duelWins": {
+          "type": "integer"
+        },
+        "duelRating": {
+          "type": "integer"
+        },
+        "dailyStreak": {
+          "type": "integer"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarId",
+        "frameId",
+        "titleTag",
+        "totalScore",
+        "levelsCleared",
+        "bestQuizScore",
+        "duelWins",
+        "duelRating",
+        "dailyStreak",
+        "isPublic",
+        "updatedAt"
+      ]
+    },
+    "DailyCompletion": {
+      "title": "DailyCompletion",
+      "description": "Immutable daily challenge completion record for global daily rankings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 16,
+          "pattern": "^[0-9\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "timeMs": {
+          "type": "integer"
+        },
+        "moves": {
+          "type": "integer"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "dateKey",
+        "displayName",
+        "avatarId",
+        "score",
+        "timeMs",
+        "moves",
+        "isPublic",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserCloudSave"
+      },
+      "description": "Owner-only cloud save document storing level progression, scoreboard stats, and custom profile settings."
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public, PII-free leaderboard entries indexed by userId."
+    },
+    "/dailyCompletions/{completionId}": {
+      "schema": {
+        "$ref": "#/entities/DailyCompletion"
+      },
+      "description": "Daily challenge submissions keyed by dateKey_userId."
+    }
+  }
+}
